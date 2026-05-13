@@ -25,6 +25,7 @@ typedef struct pid pid;
 typedef struct pid_ops
 {
 	void (*handler)(struct pid*, uint16_t, float);
+	void (*update)(struct pid*);
 }pid_ops;
 
 

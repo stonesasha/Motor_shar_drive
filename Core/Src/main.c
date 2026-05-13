@@ -32,8 +32,12 @@
 #include "../Motor/motor.h"
 
 #include "../Device/device.h"
+
 #include "../PID/pid.h"
 #include "../FOC/foc.h"
+
+
+#include "../Flash_like_EEPROM/Flash_like_EEPROM.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -155,20 +159,26 @@ static void MX_USART1_UART_Init(void);
 /* USER CODE BEGIN PFP */
 void USART3_TransmitArray(const uint8_t *data, uint16_t length);
 
-static void device_init()
+static void device_periphery_init()
 {
 	adc_init(&device.adc1, &hadc1, &htim3, 2);
 	adc_init(&device.adc2, &hadc2, &htim3, 3);
 	adc_init(&device.adc4, &hadc4, &htim3, 2);
 
-	device_init_finish(&device);
+	device_init(&device);
 
 	motor_init(&device.motor);
 	encoder_init(&device.encoder,&hspi3);
 
 	error_splitter_init(&device.error_splitter);
+
+
 	pid_init(&device.pid);
 	foc_init(&device.foc);
+
+	first_write_settings();
+	read_settings();
+
 
     device.ops->hrtim_settings();
 
@@ -236,7 +246,7 @@ int main(void)
 
   HAL_Delay(500);
 
-  device_init();
+  device_periphery_init();
 
   /* USER CODE END 2 */
 

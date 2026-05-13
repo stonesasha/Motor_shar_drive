@@ -20,6 +20,7 @@ static void device_all_adc_handler();
 static void device_pwm_apply();
 static float check_temp(float adc_counters);
 static void device_uart_error(void);
+static void device_init_finish();
 
 /*debag*/
 extern UART_HandleTypeDef huart1;
@@ -80,7 +81,7 @@ void HRTIM1_Master_IRQHandler(void)
         if( device.new_pos_ready_flag == 1)
         {
         	device.target_pos_for_pid = device.motor.rotor_pos_enc;
-        	pid_init(&device.pid);
+        	device.pid.ops->update(&device.pid);
         }
 
         device.new_pos_ready_flag = 0;
@@ -163,6 +164,7 @@ void HRTIM1_Master_IRQHandler(void)
 static const devices_ops device_operations =
 {
 	.hrtim_settings 		= device_hrtim_settings,
+	.init_finish			= device_init_finish,
 	.pwm_apply				= device_pwm_apply,
 
 	.adc_values_to_real 	= device_adc_values_to_real,
@@ -170,7 +172,7 @@ static const devices_ops device_operations =
 	.uart_error				= device_uart_error,
 };
 
-void device_init_finish(devices* device)
+void device_init(devices* device)
 {
 	device->ops = &device_operations;
 
@@ -190,12 +192,17 @@ void device_init_finish(devices* device)
 	device->new_pos_step				= 0;
 
 	device->speed_limit					= 1;
-	device->vin_limit					= 45;
+	device->vin_limit					= 15;
 	device->current_limit				= 1;
 	device->temp_limit					= 30;
 	device->new_pos_flag				= 0;
 	device->new_pos_ready_flag			= 1;
 	device->target_pos_for_pid			= 0;
+}
+
+static void device_init_finish()
+{
+	device.speed_limit = device.error_splitter.max_speed_rps;
 }
 
 static void device_pwm_apply()

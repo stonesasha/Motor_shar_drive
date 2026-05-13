@@ -33,6 +33,7 @@ typedef struct devices devices;
 typedef struct devices_ops
 {
 	void (*hrtim_settings)(void);
+	void (*init_finish)(void);
 	void (*pwm_apply)(void);
 
 	void (*adc_values_to_real)(void);
@@ -88,6 +89,6 @@ typedef struct devices
 } devices;
 
 
-void device_init_finish(devices* device);
+void device_init(devices* device);
 
 #endif /* DEVICE_DEVICE_H_ */

@@ -16,10 +16,12 @@
 static inline int32_t calculate_position_error(uint16_t current, uint16_t target);
 static float calculate_normalized_error(uint16_t current, float target);
 static void pid_handler(pid* pid, uint16_t current, float target);
+static void pid_update(pid* pid);
 
 static const pid_ops pid_operations =
 {
 	.handler		= pid_handler,
+	.update			= pid_update,
 };
 
 void pid_init(pid* pid)
@@ -32,13 +34,13 @@ void pid_init(pid* pid)
     pid->dt = PID_DT_SECONDS;
 
     // Устанавливаем коэффициенты по умолчанию
-    pid->k_p = 15.0f;
-    pid->k_i = 1.0f;
-    pid->k_d = 0.001f;
+    pid->k_p = 1.0f;
+    pid->k_i = 0.1f;
+    pid->k_d = 0.0001f;
 
     // Устанавливаем разумные ограничения по умолчанию
-    pid->limits.integral_max   = 0.2f;
-    pid->limits.derivative_max = 0.05;     // по умолчанию без ограничения
+    pid->limits.integral_max   = 0.01f;
+    pid->limits.derivative_max = 0.01f;     // по умолчанию без ограничения
     pid->limits.output_max     = 1.0f;     // -1..+1 диапазон
 
     // Инициализируем состояние
@@ -50,6 +52,28 @@ void pid_init(pid* pid)
     pid->max_koef_flag.i = 0;
     pid->max_koef_flag.d = 0;
     pid->max_koef_flag.output = 0;
+
+    // Обнуляем звенья
+	pid->output 				= 0;
+	pid->p_term					= 0;
+	pid->i_term					= 0;
+	pid->d_term					= 0;
+}
+
+static void pid_update(pid* pid)
+{
+	pid->integral				= 0.0f;
+	pid->error					= 0.0f;
+	pid->prev_error	 			= 0.0f;
+
+	pid->max_koef_flag.i 		= 0;
+	pid->max_koef_flag.d 		= 0;
+	pid->max_koef_flag.output 	= 0;
+	pid->output 				= 0;
+
+	pid->p_term					= 0;
+	pid->i_term					= 0;
+	pid->d_term					= 0;
 }
 
 static void pid_handler(pid* pid, uint16_t current, float target)
