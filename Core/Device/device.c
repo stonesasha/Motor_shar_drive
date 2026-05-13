@@ -21,6 +21,7 @@ static void device_pwm_apply();
 static float check_temp(float adc_counters);
 static void device_uart_error(void);
 static void device_init_finish();
+static float wrap_add_float(float current, float delta);
 
 /*debag*/
 extern UART_HandleTypeDef huart1;
@@ -109,7 +110,8 @@ void HRTIM1_Master_IRQHandler(void)
     else
     {
         // Иначе - промежуточная точка на профиле скорости
-    	device.target_pos_for_pid += device.error_splitter.add_to_target_coordinat;
+
+    	device.target_pos_for_pid = wrap_add_float(device.target_pos_for_pid, device.error_splitter.add_to_target_coordinat);
 
     }
 
@@ -161,6 +163,20 @@ void HRTIM1_Master_IRQHandler(void)
 }
 
 /*  */
+// Функция циклического сложения для диапазона [0.0, 65535.0]
+static float wrap_add_float(float current, float delta)
+{
+    float result = current + delta;
+
+    // fmodf даёт остаток, прибавляем 65536 если отрицательный
+    result = fmodf(result, 65536.0f);
+    if (result < 0.0f) {
+        result += 65536.0f;
+    }
+
+    return result;
+}
+
 static const devices_ops device_operations =
 {
 	.hrtim_settings 		= device_hrtim_settings,

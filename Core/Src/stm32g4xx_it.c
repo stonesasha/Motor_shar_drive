@@ -24,11 +24,14 @@
 /* USER CODE BEGIN Includes */
 #include "../RS422/Circular_buffer/circular_buffer.h"
 #include "../Device/device.h"
+#include <stdlib.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN TD */
 extern devices device;
+extern RNG_HandleTypeDef hrng;
+uint16_t random_in_range(uint16_t min, uint16_t max);
 /* USER CODE END TD */
 
 /* Private define ------------------------------------------------------------*/
@@ -64,6 +67,7 @@ extern TIM_HandleTypeDef htim1;
 extern TIM_HandleTypeDef htim2;
 extern TIM_HandleTypeDef htim3;
 extern TIM_HandleTypeDef htim5;
+extern TIM_HandleTypeDef htim7;
 extern TIM_HandleTypeDef htim16;
 extern DMA_HandleTypeDef hdma_usart1_rx;
 extern DMA_HandleTypeDef hdma_usart3_rx;
@@ -410,6 +414,25 @@ void TIM5_IRQHandler(void)
 }
 
 /**
+  * @brief This function handles TIM7 global interrupt, DAC2 and DAC4 channel underrun error interrupts.
+  */
+void TIM7_DAC_IRQHandler(void)
+{
+  /* USER CODE BEGIN TIM7_DAC_IRQn 0 */
+
+  /* USER CODE END TIM7_DAC_IRQn 0 */
+  HAL_TIM_IRQHandler(&htim7);
+  /* USER CODE BEGIN TIM7_DAC_IRQn 1 */
+  if(abs(device.motor.rotor_pos_error_enc) < 100)
+  {
+	  device.target_rotor_coordinat_enc = random_in_range(0, UINT16_MAX);
+  }
+
+
+  /* USER CODE END TIM7_DAC_IRQn 1 */
+}
+
+/**
   * @brief This function handles HRTIM master timer global interrupt.
   */
 
@@ -461,5 +484,32 @@ void uart_errors_handler(UART_HandleTypeDef *uart)
         HAL_UART_Receive_DMA(uart, (uint8_t*)device.rs422.cr_buffer.buffer,
                            device.rs422.cr_buffer.buffer_size);
     }
+}
+
+uint16_t random_in_range(uint16_t min, uint16_t max)
+{
+    uint32_t random_32bit;
+    uint32_t range;
+    uint32_t result;
+
+    // Проверка корректности диапазона
+    if (min >= max) {
+        return min;  // Если диапазон вырожденный, возвращаем min
+    }
+
+    // Вычисляем размер диапазона
+    range = (uint32_t)(max - min + 1);  // +1 чтобы включить max
+
+    // Генерируем 32-битное случайное число
+    if (HAL_RNG_GenerateRandomNumber(&hrng, &random_32bit) != HAL_OK) {
+        // При ошибке возвращаем середину диапазона
+        return min + (uint16_t)(range / 2);
+    }
+
+    // Приводим к нужному диапазону
+    // Используем 32-битное деление для равномерного распределения
+    result = random_32bit % range;
+
+    return min + (uint16_t)result;
 }
 /* USER CODE END 1 */

@@ -27,12 +27,25 @@ void error_splitter_init(error_splitter *error_splitter)
     error_splitter->ops = &error_splitter_operations;
 
     // 1
-    error_splitter->max_speed_rps = 1.0f;
+    if(error_splitter->max_speed_rps == 0)
+    {
+    	error_splitter->max_speed_rps = 1.0f;
+    }
+
     error_splitter->max_speed_enc_steps_s = error_splitter->max_speed_rps * UINT16_MAX;
 
     // 2
-    error_splitter->acceleration_pos_time = 1.0f;
-    error_splitter->acceleration_neg_time = 1.0f;
+    if(error_splitter->acceleration_pos_time == 0)
+	{
+		error_splitter->acceleration_pos_time = 1.0f;
+	}
+
+    if(error_splitter->acceleration_neg_time == 0)
+	{
+		error_splitter->acceleration_neg_time = 1.0f;
+	}
+
+
 
     // 3
     error_splitter->acceleration_pos = error_splitter->max_speed_enc_steps_s / error_splitter->acceleration_pos_time;

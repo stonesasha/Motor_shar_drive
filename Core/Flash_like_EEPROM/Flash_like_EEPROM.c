@@ -23,11 +23,11 @@ static const param_mapping_t base_params[] = {
 	{FLASH_CURRENT_LIMIT, 				FLASH_TYPE_FLOAT, &device.current_limit, 						0x00, 1.5f},
 	{FLASH_VIN_LIMIT, 					FLASH_TYPE_FLOAT, &device.vin_limit, 							0x00, 45.0f},
 
-	{FLASH_SPEED_LIMIT, 				FLASH_TYPE_FLOAT, &device.error_splitter.max_speed_rps, 		0x00, 1.0f},
+	{FLASH_SPEED_LIMIT, 				FLASH_TYPE_FLOAT, &device.error_splitter.max_speed_rps, 		0x00, 2.0f},
 	{FLASH_ACCELERATION_POS_TIME, 		FLASH_TYPE_FLOAT, &device.error_splitter.acceleration_pos_time, 0x00, 0.8f},
-	{FLASH_ACCELERATION_NEG_TIME, 		FLASH_TYPE_FLOAT, &device.error_splitter.acceleration_neg_time, 0x00, 0.7f},
+	{FLASH_ACCELERATION_NEG_TIME, 		FLASH_TYPE_FLOAT, &device.error_splitter.acceleration_neg_time, 0x00, 0.8f},
 
-	{FLASH_PID_K_P, 					FLASH_TYPE_FLOAT, &device.pid.k_p,								0xFF, 15.0f},
+	{FLASH_PID_K_P, 					FLASH_TYPE_FLOAT, &device.pid.k_p,								0xFF, 10.0f},
 	{FLASH_PID_K_I, 					FLASH_TYPE_FLOAT, &device.pid.k_i,								0x00, 1.0f},
 	{FLASH_PID_K_D, 					FLASH_TYPE_FLOAT, &device.pid.k_d,								0x00, 0.001f},
 	{FLASH_PID_K_I_LINIT, 				FLASH_TYPE_FLOAT, &device.pid.limits.integral_max, 				0x00, 0.2f},
